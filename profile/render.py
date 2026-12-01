@@ -836,18 +836,25 @@ def fetch_github_data(username: str) -> dict[str, Any]:
 
 
 def fetch_avatar_image(username: str) -> tuple[Image.Image, str]:
-    """Fetch GitHub avatar PNG and return (PIL RGB Image 220x220, data URI)."""
+    """Load local profile/avatar.png if present, else fetch GitHub avatar PNG -> (RGB 220x220, data URI)."""
     img: Image.Image | None = None
-    try:
-        raw = http_get(f"https://avatars.githubusercontent.com/{username}?s=460", timeout=15)
-        img = Image.open(io.BytesIO(raw)).convert("RGB")
-    except Exception:
-        # Warm geometric fallback portrait if offline
-        img = Image.new("RGB", (240, 240), hex_to_rgb("#1C1E22"))
-        dr = ImageDraw.Draw(img)
-        dr.ellipse((24, 24, 216, 216), fill=hex_to_rgb(TANGERINE))
-        dr.ellipse((78, 58, 162, 142), fill=hex_to_rgb("#F3EEE6"))
-        dr.pieslice((42, 144, 198, 256), 180, 360, fill=hex_to_rgb("#F3EEE6"))
+    local_avatar = SCRIPT_DIR / "avatar.png"
+    if local_avatar.exists():
+        try:
+            img = Image.open(local_avatar).convert("RGB")
+        except Exception:
+            img = None
+    if img is None:
+        try:
+            raw = http_get(f"https://avatars.githubusercontent.com/{username}?s=460", timeout=15)
+            img = Image.open(io.BytesIO(raw)).convert("RGB")
+        except Exception:
+            # Warm geometric fallback portrait if offline
+            img = Image.new("RGB", (240, 240), hex_to_rgb("#1C1E22"))
+            dr = ImageDraw.Draw(img)
+            dr.ellipse((24, 24, 216, 216), fill=hex_to_rgb(TANGERINE))
+            dr.ellipse((78, 58, 162, 142), fill=hex_to_rgb("#F3EEE6"))
+            dr.pieslice((42, 144, 198, 256), 180, 360, fill=hex_to_rgb("#F3EEE6"))
 
     # Center-crop square and resize
     side = min(img.size)
