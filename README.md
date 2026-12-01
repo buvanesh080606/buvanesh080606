@@ -36,6 +36,10 @@
 </p>
 
 <p align="center">
+  <img src="profile/cards/achievements.svg" width="100%" alt="GitHub Achievements — Earned Badges" />
+</p>
+
+<p align="center">
   <a href="https://github.com/buvanesh080606/FactoraX"><img src="profile/cards/proj-1.svg" width="49%" alt="FactoraX Repository" /></a>
   <a href="https://github.com/buvanesh080606/Fresh_verse"><img src="profile/cards/proj-2.svg" width="49%" alt="Fresh_verse Repository" /></a>
 </p>
