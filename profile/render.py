@@ -2621,12 +2621,12 @@ def build_achievements(fonts: FontManager, data: dict[str, Any]) -> str:
 
     if not STATIC:
         css = [
-            "@keyframes hex-in{0%{opacity:0;transform:scale(0.6) rotate(-25deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}",
+            "@keyframes hex-in{0%{opacity:0.85;transform:scale(0.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}",
             "@keyframes hex-flip{0%,78%,100%{transform:scaleX(1)}86%{transform:scaleX(0.08)}94%{transform:scaleX(1)}}",
         ]
         for i in range(len(badges)):
             css.append(
-                f".hx-in-{i}{{transform-box:fill-box;transform-origin:center;animation:hex-in 0.8s cubic-bezier(0.22,1,0.36,1) {i * 0.12:.2f}s both}}"
+                f".hx-in-{i}{{transform-box:fill-box;transform-origin:center;animation:hex-in 0.7s cubic-bezier(0.22,1,0.36,1) {i * 0.12:.2f}s both}}"
                 f".hx-fl-{i}{{transform-box:fill-box;transform-origin:center;animation:hex-flip 9s ease-in-out {1.5 + i * 1.1:.2f}s infinite}}"
             )
         doc.add_style("\n".join(css))
@@ -2646,9 +2646,20 @@ def build_achievements(fonts: FontManager, data: dict[str, Any]) -> str:
         )
 
     n = len(badges)
-    slot_w = 192.0
-    gap = 12.0
+    slot_w = 260.0 if n <= 2 else (220.0 if n <= 4 else 192.0)
+    gap = 16.0 if n <= 4 else 12.0
     start_x = (W - (n * slot_w + (n - 1) * gap)) / 2.0
+
+    ach_notes = {
+        "yolo": "Merged without review",
+        "pull shark": "Merged pull requests",
+        "quickdraw": "Closed issue in <5m",
+        "starstruck": "Created a starred repo",
+        "pair extraordinaire": "Co-authored commits",
+        "galaxy brain": "Accepted discussions",
+        "public sponsor": "Sponsored open source",
+        "heart on your sleeve": "Reacted with heart",
+    }
 
     for i, b in enumerate(badges):
         sx = start_x + i * (slot_w + gap)
@@ -2657,7 +2668,7 @@ def build_achievements(fonts: FontManager, data: dict[str, Any]) -> str:
         col = accents[i % len(accents)]
         tier = int(b.get("tier", 1))
         name = b["name"]
-        note = b.get("note", "GitHub Achievement")
+        note = b.get("note") or ach_notes.get(name.lower(), "Earned on GitHub")
 
         doc.add(f'<rect x="{sx:.1f}" y="82" width="{slot_w:.1f}" height="168" rx="14" fill="{SURFACE}" stroke="{BORDER}"/>')
 
